@@ -202,7 +202,7 @@ veraltet. Seitdem gibt es die Taste **`A_VERS`** (Custom-Keycode `VERSION`):
   einer Änderung funktioniert weiter (der Stempel hat feste Länge), ein
   `cmp` zweier Builds nicht mehr.
 - **Gating:** `WB_VERSION_KEY`, auf AVR aus (dort ist `A_VERS` eine tote Taste).
-- Kosten GMMK Pro: 45908 → 46040 Byte (+132).
+- Kosten GMMK Pro: 45908 → 46040 Byte (+132). **Am Gerät bestätigt (2026-12-06):** End+V tippt den Stempel, `PC` → `MAC` nach End+C. Der gemeldete „Mac-Modus geht nicht"-Fall war ein falscher Shortcut, kein Firmware-Fehler.
 
 ## Aktueller Stand (Stand: 2026-08-15, ein Flash offen: Sofle Choc, wegen des Mac-Sync)
 
@@ -2272,7 +2272,7 @@ Hardware fehlt — **immer mitpflegen, wenn geflasht wird.**
 
 | Board | Gerät auf Repo-Stand? | was dem Gerät fehlt |
 |---|---|---|
-| GMMK Pro ISO | ✅ `c88318e71b`, 45908 Byte, geflasht 2026-08-15 | nichts |
+| GMMK Pro ISO | ✅ `83becad`, 46040 Byte, geflasht 2026-12-06 (Stempel `wb 2026-12-06-1527 83becad`) | nichts |
 | Sofle Choc schwarz (Liatris) | ⚠️ `c88318e71b`, 51108 Byte, geflasht 2026-08-15 | Mac-Modus-Sync über den Split (51188 Byte), **noch nicht geflasht** — siehe eigenes Kapitel |
 | K3 Pro ISO | ✅ `734f68f941`, 39208 Byte, geflasht 2026-08-15 | nichts |
 | ~~Sofle Choc weiß (AVR)~~ | — | ⛔ zurückgestellt, Controller-Umbau geplant; baut seit FLOW_TAP_TERM ohnehin nicht mehr (428 Byte drüber) |
