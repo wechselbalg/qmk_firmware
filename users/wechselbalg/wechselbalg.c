@@ -479,6 +479,14 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
             }
             return false;
 #endif
+#ifdef WB_VERSION_KEY
+        case VERSION:
+            if (record->event.pressed) {
+                send_string("wb " WB_BUILD_STAMP " " WB_GIT_REV);
+                send_string(WB_HOST_IS_MAC() ? " MAC" : " PC");
+            }
+            return false;
+#endif
 #ifdef WB_JIGGLER
         case A_MSJIG:
             if (record->event.pressed) {

@@ -60,6 +60,7 @@ bessere Controller umgezogen sind.
 #    define WB_JIGGLER
 #    define WB_DF_PREV
 #    define WB_AUTO_NUMLOCK
+#    define WB_VERSION_KEY
 #endif
 
 /*
@@ -146,7 +147,8 @@ enum CustomKeys {
   RV_WORD,
   LR_EXIT,  // raeumt momentane Layer + Layer Lock ab, laesst das Basis-Layout stehen
   DF_PREV,  // zurueck auf das Basis-Layout, das vor dem aktuellen aktiv war
-  SIDEBAR   // GMMK Pro: Lichtbalken zwischen Animation und Statusanzeige umschalten
+  SIDEBAR,  // GMMK Pro: Lichtbalken zwischen Animation und Statusanzeige umschalten
+  VERSION   // tippt Build-Stempel, Git-Stand und Modus (MAC/PC) -- Taste V auf _ADJUST
 };
 
 /*
@@ -242,6 +244,17 @@ wie D__PREV oben: `A_SIDEBR` steht in der Keymap, `SIDEBAR` ist der
 Custom-Keycode. Ohne WB_SIDEBAR_STATUS (also auf jedem anderen Board) faellt
 die Taste auf ___NO__ zurueck, ist also wirkungslos statt falsch.
 */
+/*
+A_VERS: tippt z. B. "wb 2026-12-06-1430 14dbbfc+ MAC" -- Build-Zeit, Git-Stand
+(+ = uncommittet) und den Mac-Modus des Boards. Ohne WB_VERSION_KEY (AVR) tote
+Taste.
+*/
+#ifdef WB_VERSION_KEY
+#    define A_VERS VERSION
+#else
+#    define A_VERS ___NO__
+#endif
+
 #ifdef WB_SIDEBAR_STATUS
 #    define A_SIDEBR SIDEBAR
 #else

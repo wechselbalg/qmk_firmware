@@ -1,4 +1,15 @@
 SRC += wechselbalg.c
+
+# Versionsstempel (Taste A_VERS auf _ADJUST, tippt ihn am Host aus). Er entsteht
+# bei JEDEM Build neu: Zeit + Git-Stand, "+" hinten = uncommittete Aenderungen.
+# version.c wird hier angefasst, damit make es immer neu uebersetzt -- sonst
+# bliebe der Stempel im alten Objekt stehen, weil QMK Aenderungen an OPT_DEFS
+# nicht als Grund fuer einen Neubau sieht. Keine Leerzeichen im Wert (Quoting).
+SRC += version.c
+WB_BUILD_STAMP := $(shell date '+%Y-%m-%d-%H%M')
+WB_GIT_REV     := $(shell git -C $(USER_PATH) describe --always --abbrev=7 --exclude '*' --dirty=+ 2>/dev/null || echo nogit)
+$(shell touch $(USER_PATH)/version.c)
+OPT_DEFS += -DWB_BUILD_STAMP=\"$(WB_BUILD_STAMP)\" -DWB_GIT_REV=\"$(WB_GIT_REV)\"
 #SRC += features/custom_shift_keys.c
 
 # Die abgeleitete Per-Key-Farbsprache (C8). Ausdruecklich opt-in und nicht an

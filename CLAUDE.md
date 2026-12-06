@@ -182,6 +182,28 @@ gepflegt werden:
   gelesen), `config.h`-Defines per `OPT_DEFS` im Board (Keymap-config.h wird
   *nachher* gelesen).
 
+## Versionsabfrage am Gerät (2026-12-06)
+
+Anlass: auf der GMMK Pro ließ sich der Mac-Modus nicht einschalten, und es war
+nicht zu unterscheiden, ob die Tastenkombination falsch war oder die Firmware
+veraltet. Seitdem gibt es die Taste **`A_VERS`** (Custom-Keycode `VERSION`):
+
+- **Wo:** `_ADJUST`, physisch **V** — direkt neben `MAC_TOG` auf C („C wie Cmd,
+  V wie Version"). Also: `MO__ADJ` (End) halten, V tippen.
+- **Was sie tippt:** `wb <Build-Zeit> <Git-Stand> <MAC|PC>`, z. B.
+  `wb 2026-12-06-1412 14dbbfc+ PC`. `+` hinter dem Hash = zum Build-Zeitpunkt
+  uncommittete Änderungen. `MAC`/`PC` ist der Mac-Modus **des Boards** (also
+  genau das, was `MAC_TOG` schaltet) — damit ist auch der Schalttest erledigt.
+- **Der Stempel entsteht bei jedem Build automatisch** (`users/wechselbalg/rules.mk`,
+  `date` + `git describe`), niemand muss eine Nummer pflegen. `version.c` wird
+  dort bewusst per `touch` angefasst, damit make es immer neu übersetzt —
+  QMK sieht geänderte `OPT_DEFS` sonst nicht als Neubau-Grund.
+- ⚠️ **Folge: Binaries sind nie mehr byte-gleich.** Der Größenvergleich vor/nach
+  einer Änderung funktioniert weiter (der Stempel hat feste Länge), ein
+  `cmp` zweier Builds nicht mehr.
+- **Gating:** `WB_VERSION_KEY`, auf AVR aus (dort ist `A_VERS` eine tote Taste).
+- Kosten GMMK Pro: 45908 → 46040 Byte (+132).
+
 ## Aktueller Stand (Stand: 2026-08-15, ein Flash offen: Sofle Choc, wegen des Mac-Sync)
 
 ✅ **Am 2026-08-15 geflasht: alle drei aktiven Boards** — GMMK Pro (45908),

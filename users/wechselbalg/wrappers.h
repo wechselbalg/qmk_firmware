@@ -442,7 +442,7 @@ Reihe 0 -- dort gibt es F10 also weiterhin nicht.
 // Achtung: der 7-wide-Block ADJUST__3 weiter unten wird NICHT aus dieser
 // Zeile zusammengesetzt -- dort steht MAC_TOG separat auf Position 5, weil
 // die ISO-Boards in dieser Reihe die NUBS-Taste zusaetzlich haben.
-#define _________________ADJUST_L3_________________  ___NO__, ___NO__, ___NO__, MAC_TOG, ___NO__, QK_BOOT
+#define _________________ADJUST_L3_________________  ___NO__, ___NO__, ___NO__, MAC_TOG, A_VERS, QK_BOOT
 
 #define _________________ADJUST_R0_________________  RGB_VAI, KC_MPRV, KC_MPLY, KC_MNXT, RGB_TOG, RGB_MOD
 #define _________________ADJUST_R1_________________  ___NO__, ___NO__, ___NO__, ___NO__, ___NO__, A_MSJIG
@@ -455,6 +455,6 @@ Reihe 0 -- dort gibt es F10 also weiterhin nicht.
 // MAC_TOG hier auf Position 5, nicht 4 wie im 6-wide-Block: die ISO-Boards
 // haben in dieser Reihe zusaetzlich die NUBS-Taste (vgl. QWERTY_3), das C
 // rutscht dadurch eine Stelle nach rechts.
-#define ________________________________________ADJUST__3_______________________________________  ___NO__, ___NO__, ___NO__, ___NO__, MAC_TOG, ___NO__, QK_BOOT, _________________ADJUST_R3_________________
+#define ________________________________________ADJUST__3_______________________________________  ___NO__, ___NO__, ___NO__, ___NO__, MAC_TOG, A_VERS, QK_BOOT, _________________ADJUST_R3_________________
 
 // clang-format on
