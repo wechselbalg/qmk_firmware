@@ -4,7 +4,9 @@
 Compiles and flashes each half in turn, using `qmk flash`'s built-in
 bootloader-wait logic (so it works whether the device shows up as a UF2
 drive, a Caterina serial port, or a DFU device). Runs on macOS, Linux and
-Windows -- it only shells out to `qmk`/`make`, no OS-specific tooling.
+Windows -- it only shells out to `qmk`/`make`. The one OS-specific bit: if no
+usable ARM compiler is in the PATH, the script looks in the folder where the
+macOS package (Homebrew cask `gcc-arm-embedded`) installs it.
 
 There is no way to trigger the bootloader itself from this script (no
 generic QMK mechanism for that) -- you still have to press the physical
@@ -19,6 +21,8 @@ Usage:
 """
 import argparse
 import os
+import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -26,15 +30,22 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 AVRDUDE_CONF_WORKAROUND = Path(__file__).resolve().parent / "avrdude_minimal_atmega32u4.conf"
 
+# Hier legt das macOS-Paket von Arm (Cask gcc-arm-embedded) die Toolchain ab,
+# ein Unterordner je Version (z. B. 15.3.rel2).
+ARM_TOOLCHAIN_ROOT = Path("/Applications/ArmGNUToolchain")
+ARM_TOOLS = ("gcc", "ar", "objcopy", "size")
+
 # To add a new keyboard: add an entry here. "sides" is None for boards that
 # are a single PCB (no split halves); otherwise a dict with "left"/"right"
 # entries. "bootloader" is the -bl value passed to `qmk flash` (None = use
-# the board's default bootloader target).
+# the board's default bootloader target). AVR boards need "avr": True, all
+# others are built with the ARM toolchain.
 BOARDS = {
     "sofle_choc_white": {
         "label": "Sofle Choc (weiss, Atmel/AVR: rechts Elite-C, links Pro Micro)",
         "kb": "sofle_choc",
         "km": "wechselbalg",
+        "avr": True,
         "convert_to": None,
         "sides": {
             "left": {
@@ -120,6 +131,42 @@ BOARDS = {
 }
 
 
+def arm_toolchain_usable(path):
+    """True, wenn im Suchpfad `path` eine vollstaendige ARM-Toolchain liegt.
+
+    Der Compiler allein reicht nicht: Homebrews Formel arm-none-eabi-gcc bringt
+    weder die Binutils noch newlib (libc_nano.a) mit und kann QMK nicht bauen.
+    """
+    tools = {t: shutil.which(f"arm-none-eabi-{t}", path=path) for t in ARM_TOOLS}
+    if not all(tools.values()):
+        return False
+    result = subprocess.run([tools["gcc"], "-print-file-name=libc_nano.a"], capture_output=True, text=True)
+    # Findet GCC die Datei nicht, gibt es nur den nackten Namen zurueck.
+    return result.returncode == 0 and Path(result.stdout.strip()).is_absolute()
+
+
+def arm_toolchain_env():
+    """Liefert die PATH-Ergaenzung fuer den ARM-Build, {} wenn keine noetig ist."""
+    path = os.environ.get("PATH", "")
+    if arm_toolchain_usable(path):
+        return {}
+
+    def version(bin_dir):
+        return [int(n) for n in re.findall(r"\d+", bin_dir.parents[1].name)]
+
+    # Neueste Version zuerst, numerisch sortiert (sonst laege 9.x vor 15.x).
+    for bin_dir in sorted(ARM_TOOLCHAIN_ROOT.glob("*/arm-none-eabi/bin"), key=version, reverse=True):
+        if arm_toolchain_usable(str(bin_dir)):
+            print(f"ARM-Compiler nicht (vollstaendig) im PATH, nutze {bin_dir}")
+            return {"PATH": f"{bin_dir}{os.pathsep}{path}"}
+
+    sys.exit(
+        "Keine vollstaendige ARM-Toolchain gefunden (weder im PATH noch unter "
+        f"{ARM_TOOLCHAIN_ROOT}).\n"
+        "Auf dem Mac installieren mit: brew install --cask gcc-arm-embedded"
+    )
+
+
 def run_flash(kb, km, convert_to, bootloader, extra_env):
     cmd = ["qmk", "flash", "-kb", kb, "-km", km]
     if convert_to:
@@ -133,11 +180,14 @@ def run_flash(kb, km, convert_to, bootloader, extra_env):
 
 
 def flash_side(board, side_key, side):
+    # Vor der Aufforderung pruefen: ohne Compiler soll niemand erst das Board
+    # in den Bootloader bringen.
+    extra_env = {} if board.get("avr") else arm_toolchain_env()
+
     print(f"\n=== {board['label']} — Seite: {side_key} ===")
     print(side["prompt"])
     input("Enter druecken, sobald bereit (der Befehl wartet automatisch auf das Geraet)...")
 
-    extra_env = {}
     if side.get("avrdude_conf_workaround") and AVRDUDE_CONF_WORKAROUND.exists():
         extra_env["AVRDUDE_PROGRAMMER"] = f'avrdude -C "{AVRDUDE_CONF_WORKAROUND}"'
 

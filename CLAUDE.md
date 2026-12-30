@@ -240,12 +240,17 @@ Ohne Belang hier: Steno/Plover, `KEYCODE_CACHE_ENABLE` (nur VIA-Umbelegung),
 Community-Modules-Speicher, `RGBLED_NUM`-Entfernung.
 
 ⚠️ **Toolchain auf dem MacBook (2026-12-30): `arm-none-eabi-gcc` liegt nicht
-mehr im PATH**, `qmk compile` und damit `flash.py` scheitern für alle ARM-Boards
-mit „command not found". Die Toolchain der bisherigen Flashs (GCC 8.3.1,
+mehr im PATH**, ein direktes `qmk compile` scheitert deshalb für alle ARM-Boards
+mit „command not found". **`flash.py` findet die Toolchain seit 2026-12-30
+selbst**: ist im PATH keine vollständige, nimmt es die neueste unter
+`/Applications/ArmGNUToolchain/`, und ohne Fund bricht es ab, bevor das Board in
+den Bootloader soll. Homebrews Formel `arm-none-eabi-gcc` taugt nicht (kein
+newlib), es muss der Cask sein. Die Toolchain der bisherigen Flashs (GCC 8.3.1,
 2019-q3) ist nicht mehr installiert; **alle älteren Größenangaben in dieser
 Datei stammen von ihr und sind mit den Werten oben nicht vergleichbar.**
 Vollständig vorhanden ist ARM-GCC 15.3 (Cask `gcc-arm-embedded`), damit bauen
-alle drei Boards ohne Warnung — auf Hardware ist dieser Compiler ungetestet:
+alle drei Boards ohne Warnung — auf Hardware ist dieser Compiler ungetestet.
+Von Hand bauen:
 `PATH="/Applications/ArmGNUToolchain/15.3.rel2/arm-none-eabi/bin:$PATH" qmk compile …`
 
 ## Aktueller Stand (Stand: 2026-12-30, ein Flash offen: Sofle Choc, wegen des Mac-Sync)
