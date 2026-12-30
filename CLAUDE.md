@@ -204,7 +204,51 @@ veraltet. Seitdem gibt es die Taste **`A_VERS`** (Custom-Keycode `VERSION`):
 - **Gating:** `WB_VERSION_KEY`, auf AVR aus (dort ist `A_VERS` eine tote Taste).
 - Kosten GMMK Pro: 45908 → 46040 Byte (+132). **Am Gerät bestätigt (2026-12-06):** End+V tippt den Stempel, `PC` → `MAC` nach End+C. Der gemeldete „Mac-Modus geht nicht"-Fall war ein falscher Shortcut, kein Firmware-Fehler.
 
-## Aktueller Stand (Stand: 2026-08-15, ein Flash offen: Sofle Choc, wegen des Mac-Sync)
+## Upstream-Merge 2026-12-30 (QMK 0.35.2)
+
+184 Upstream-Commits, inklusive der Breaking-Change-Runden 2026-08-30 und
+2026-11-29. **Konfliktfrei**, keine eigene Datei betroffen, Submodule
+unverändert. **Noch auf keinem Gerät**, und es eilt nicht.
+
+**Geprüft:** `keymaps`, `chordal_hold_layout` und `g_led_config` sind auf allen
+drei aktiven Boards bytegleich zum Stand davor (keine Keycode-Verschiebung
+trotz neuer Steno-Keycodes). EEPROM-Magic unverändert → Mac-Modus und
+Händigkeit überstehen den Flash (Esc-Bootmagic setzt sie weiterhin zurück).
+
+| Board | GCC 15.3 vorher → nachher | GCC 8.5 vorher → nachher |
+|---|---|---|
+| GMMK Pro | 48536 → 48572 | 53092 → 53224 |
+| K3 Pro | 38212 → 38232 | 39820 → 39888 |
+| Sofle Choc schwarz | 50480 → 50492 | 51760 → 51852 |
+
+AVR (GCC 8.5): Kyria 614 → 604 frei, Lotus58 880 → 890 frei, Sofle Choc weiß
+428 → 442 drüber (baut wie bisher nicht).
+
+**Was davon diese Boards betrifft:**
+- **EP0-Puffer im ChibiOS-USB-Code** (#26570): auf STM32 USBv1 (GMMK Pro =
+  F303, K3 Pro = L432) schreibt der Treiber ein ganzes Control-Paket in einen
+  bisher nur 2 Byte großen Puffer, z. B. bei der LED-Meldung des Hosts.
+- **Steam hält die Tastatur nicht mehr für ein Gamepad** (#26295): der
+  System-Control-Bereich von `EXTRAKEY_ENABLE` endet jetzt bei 0x8F.
+- **Chordal Hold** (#26553, #26546): zwei Fixes gegen hängende
+  Tasten/Modifier. Nach Codelage hier kaum auslösbar, weil `PERMISSIVE_HOLD`
+  an und `HOLD_ON_OTHER_KEY_PRESS` aus ist.
+- **OS Detection** (#26303) erkennt macOS 26 jetzt richtig statt als Windows.
+  Hier nicht aktiv — wäre der Weg zu einem automatischen Mac-/PC-Modus.
+
+Ohne Belang hier: Steno/Plover, `KEYCODE_CACHE_ENABLE` (nur VIA-Umbelegung),
+Community-Modules-Speicher, `RGBLED_NUM`-Entfernung.
+
+⚠️ **Toolchain auf dem MacBook (2026-12-30): `arm-none-eabi-gcc` liegt nicht
+mehr im PATH**, `qmk compile` und damit `flash.py` scheitern für alle ARM-Boards
+mit „command not found". Die Toolchain der bisherigen Flashs (GCC 8.3.1,
+2019-q3) ist nicht mehr installiert; **alle älteren Größenangaben in dieser
+Datei stammen von ihr und sind mit den Werten oben nicht vergleichbar.**
+Vollständig vorhanden ist ARM-GCC 15.3 (Cask `gcc-arm-embedded`), damit bauen
+alle drei Boards ohne Warnung — auf Hardware ist dieser Compiler ungetestet:
+`PATH="/Applications/ArmGNUToolchain/15.3.rel2/arm-none-eabi/bin:$PATH" qmk compile …`
+
+## Aktueller Stand (Stand: 2026-12-30, ein Flash offen: Sofle Choc, wegen des Mac-Sync)
 
 ✅ **Am 2026-08-15 geflasht: alle drei aktiven Boards** — GMMK Pro (45908),
 Sofle Choc schwarz (beide Hälften) und, nachgereicht am selben Tag, der K3 Pro
@@ -2265,7 +2309,10 @@ aus. Ein einzelnes Board abweichend: `-DWB_JIGGLER` / `-DWB_DF_PREV` per
 180 (−14, nur C2), kyria 1212, lotus58 896. Alle sechs Boards + der
 Liatris-Build kompilieren.
 
-## Was ist auf welchem Gerät? (Stand 2026-08-10)
+## Was ist auf welchem Gerät? (Stand 2026-12-30)
+
+⚠️ Der Upstream-Merge vom 2026-12-30 ist auf **keinem** Gerät (siehe eigenes
+Kapitel); die Tabelle bezieht sich auf den eigenen Code.
 
 Der Repo-Stand ist nicht der Geräte-Stand. Diese Tabelle sagt, was auf der
 Hardware fehlt — **immer mitpflegen, wenn geflasht wird.**
